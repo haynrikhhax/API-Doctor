@@ -32,19 +32,20 @@ def analyze_api(api_text: str) -> dict:
 
         response = client.chat.completions.create(
             model="gpt-4o-mini",
+            response_format={"type": "json_object"},
             messages=[{"role": "user", "content": prompt}],
             temperature=0.3
         )
 
         output = response.choices[0].message.content
+        parsed = json.loads(output)
+        validated = AnalysisResult(**parsed)
 
         trace.update(
             output={"analysis": output}
         )
 
-        return {
-            "analysis": output
-        }
+        return validated
     except Exception as e:
         print(e)
         return {
